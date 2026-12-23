@@ -136,6 +136,7 @@ class WineQualityProcessor:
                 'train_mse': mean_squared_error(y_train, train_pred),
                 'test_mse': mean_squared_error(y_test, test_pred),
                 'train_mae': mean_absolute_error(y_train, train_pred),
+                'test_mae': mean_absolute_error(y_test, test_pred),
                 #always predict the average training quality
                 'baseline_mae': mean_absolute_error(y_test, np.full(len(y_test), y_train.mean()))
             }
