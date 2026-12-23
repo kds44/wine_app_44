@@ -57,21 +57,25 @@ class WineQualityProcessor:
             # Handle missing values (if any)
             self.data = self.data.dropna()
             
-            # Remove outliers using IQR method for all features
-            for col in self.feature_columns:
-                Q1 = self.data[col].quantile(0.25)
-                Q3 = self.data[col].quantile(0.75)
-                IQR = Q3 - Q1
-                lower_bound = Q1 - 1.5 * IQR
-                upper_bound = Q3 + 1.5 * IQR
-                self.data = self.data[(self.data[col] >= lower_bound) & (self.data[col] <= upper_bound)]
-            
+            # Outliers are removed later, from the training set only (see train_model)
             logger.info(f"Data cleaning completed. Final dataset shape: {self.data.shape}")
             return True
+
         except Exception as e:
             logger.error(f"Error in data cleaning: {e}")
             return False
-    
+
+    def _remove_outliers(self, X, y):
+        # Removes outlier rows using IQR bounds computed from X itself.
+        # Called on the training set only, so the test set never influences the bounds.
+        mask = pd.Series(True, index=X.index)
+        for col in self.feature_columns:
+            Q1 = X[col].quantile(0.25)
+            Q3 = X[col].quantile(0.75)
+            IQR = Q3 - Q1
+            mask &= X[col].between(Q1 - 1.5 * IQR, Q3 + 1.5 * IQR)
+        return X[mask], y[mask]
+
     def get_descriptive_stats(self):
         # Calculates and returns descriptive statistics for the dataset
         if self.data is None:
@@ -89,32 +93,39 @@ class WineQualityProcessor:
         
         logger.info("Descriptive statistics calculated")
         return desc_stats
-    
+
     def train_model(self):
         # Trains a Random Forest model on the processed wine quality data
         if self.data is None:
             return False
-            
+
         try:
             # Prepare features and target
             X = self.data[self.feature_columns]
             y = self.data['quality']
-            
+
             # Split data
             X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
-            
+
+            # Remove outliers from the training set only; the test set stays untouched
+            rows_before = len(X_train)
+            X_train, y_train = self._remove_outliers(X_train, y_train)
+            logger.info(
+                f"Removed {rows_before - len(X_train)} outlier rows from the training set "
+                f"({len(X_train)} training rows, {len(X_test)} test rows)"
+            )
             # Scale features
             X_train_scaled = self.scaler.fit_transform(X_train)
             X_test_scaled = self.scaler.transform(X_test)
-            
+
             # Train Random Forest model
             self.model = RandomForestRegressor(n_estimators=1000, random_state=42)
             self.model.fit(X_train_scaled, y_train)
-            
+
             # Evaluate model
             train_pred = self.model.predict(X_train_scaled)
             test_pred = self.model.predict(X_test_scaled)
-            
+
             self.model_metrics = {
                 'train_r2': r2_score(y_train, train_pred),
                 'test_r2': r2_score(y_test, test_pred),
@@ -123,13 +134,13 @@ class WineQualityProcessor:
                 'train_mae': mean_absolute_error(y_train, train_pred),
                 'test_mae': mean_absolute_error(y_test, test_pred)
             }
-            
+
             logger.info(f"Model trained successfully. Trained R²: {self.model_metrics['train_r2']:.3f}")
             return True
         except Exception as e:
             logger.error(f"Error training model: {e}")
             return False
-    
+
     def predict_quality(self, fixed_acidity, volatile_acidity, citric_acid, residual_sugar,
                       chlorides, free_sulfur_dioxide, total_sulfur_dioxide,
                       ph, sulphates, alcohol):
