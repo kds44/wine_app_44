@@ -1,6 +1,5 @@
 import streamlit as st
 import plotly.express as px
-import plotly.figure_factory as ff
 import logging
 from datetime import datetime
 
@@ -199,16 +198,16 @@ def visualizations():
         'quality'
     ]
     corr_matrix = data[corr_features].corr()
-    
-    fig2 = ff.create_annotated_heatmap(
-        z=corr_matrix.values,
-        x=list(corr_matrix.columns),
-        y=list(corr_matrix.index),
-        annotation_text=corr_matrix.round(2).values,
-        colorscale='RdBu_r',
-        showscale=True
+
+    fig2 = px.imshow(
+        corr_matrix.round(2),
+        text_auto=True,
+        color_continuous_scale='RdBu_r',
+        zmin=-1,
+        zmax=1,
+        title="Feature Correlation Matrix"
     )
-    fig2.update_layout(title="Feature Correlation Matrix", height=500)
+    fig2.update_layout(height=500)
     st.plotly_chart(fig2, use_container_width=True)
     
     # Visualization 3: Line Plot showing volatile relationship
