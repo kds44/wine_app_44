@@ -226,21 +226,43 @@ def visualizations():
     fig3.update_layout(height=400, xaxis_title="Quality Score", yaxis_title="Average Volatile Acidity")
     st.plotly_chart(fig3, use_container_width=True)
 
+
 def model_performance():
     # Displays model performance metrics
     st.header("Model Performance")
-    
+
     metrics = st.session_state.processor.get_model_metrics()
     if metrics:
-        col1, col2 = st.columns(2)
-        
+        #tells users what the numbers mean
+        st.markdown(
+            "Measured on the held-out test set (20% of the data, never seen during training)."
+        )
+        #added a third column for the baseline
+        col1, col2, col3 = st.columns(3)
+
         with col1:
+            st.metric("Test R²", f"{metrics['test_r2']:.3f}")
+        with col2:
+            st.metric("Test MAE", f"{metrics['test_mae']:.3f}")
+        with col3:
+            st.metric(
+                "Baseline MAE (always predict the average)",
+                f"{metrics['baseline_mae']:.3f}"
+            )
+        #how much lower the model’s error is than the baseline’s
+        improvement = 1 - metrics['test_mae'] / metrics['baseline_mae']
+        st.caption(
+            f"The model's average error is {improvement:.0%} lower than the baseline."
+        )
+
+        with st.expander("Training-set metrics"):
             st.metric("Training R²", f"{metrics['train_r2']:.3f}")
             st.metric("Training MAE", f"{metrics['train_mae']:.3f}")
-        
-        with col2:
-            st.metric("Test R²", f"{metrics['test_r2']:.3f}")
-            st.metric("Test MAE", f"{metrics['test_mae']:.3f}")
+            st.caption(
+                "Training scores are much higher than test scores because the "
+                "Random Forest partly memorizes the training data (overfitting). "
+                "The test scores are the honest measure."
+            )
 
 def view_application_logs():
     # Displays application logs in the app

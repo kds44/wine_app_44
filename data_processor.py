@@ -65,11 +65,14 @@ class WineQualityProcessor:
             logger.error(f"Error in data cleaning: {e}")
             return False
 
+    #New helper, The leading _ marks it as internal to the class
     def _remove_outliers(self, X, y):
-        # Removes outlier rows using IQR bounds computed from X itself.
-        # Called on the training set only, so the test set never influences the bounds.
+        # Removes outlier rows using IQR bounds computed from X itself
+        # Called on the training set only, so the test set never influences the bounds
         mask = pd.Series(True, index=X.index)
+        #Checks each of the features
         for col in self.feature_columns:
+            #Same quartile math as before but on X (training data), not self.data
             Q1 = X[col].quantile(0.25)
             Q3 = X[col].quantile(0.75)
             IQR = Q3 - Q1
@@ -109,6 +112,7 @@ class WineQualityProcessor:
 
             # Remove outliers from the training set only; the test set stays untouched
             rows_before = len(X_train)
+            #filters training data after the split.
             X_train, y_train = self._remove_outliers(X_train, y_train)
             logger.info(
                 f"Removed {rows_before - len(X_train)} outlier rows from the training set "
@@ -132,10 +136,15 @@ class WineQualityProcessor:
                 'train_mse': mean_squared_error(y_train, train_pred),
                 'test_mse': mean_squared_error(y_test, test_pred),
                 'train_mae': mean_absolute_error(y_train, train_pred),
-                'test_mae': mean_absolute_error(y_test, test_pred)
+                #always predict the average training quality
+                'baseline_mae': mean_absolute_error(y_test, np.full(len(y_test), y_train.mean()))
             }
-
-            logger.info(f"Model trained successfully. Trained R²: {self.model_metrics['train_r2']:.3f}")
+            #Previously it printed only training R² (0.916), which overstated performance
+            logger.info(
+                f"Model trained successfully. Test R²: {self.model_metrics['test_r2']:.3f}, "
+                f"test MAE: {self.model_metrics['test_mae']:.3f} "
+                f"(baseline MAE: {self.model_metrics['baseline_mae']:.3f})"
+            )
             return True
         except Exception as e:
             logger.error(f"Error training model: {e}")
