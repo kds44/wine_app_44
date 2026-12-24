@@ -177,7 +177,7 @@ def visualizations():
         labels={'alcohol': 'Alcohol (%)', 'quality': 'Quality Score'}
     )
     fig1.update_layout(height=400)
-    st.plotly_chart(fig1, use_container_width=True)
+    st.plotly_chart(fig1, width="stretch")
     
     # Visualization 2: Correlation Heatmap
     st.subheader("2. 🔥 Correlation Heatmap")
@@ -205,7 +205,7 @@ def visualizations():
         title="Feature Correlation Matrix"
     )
     fig2.update_layout(height=500)
-    st.plotly_chart(fig2, use_container_width=True)
+    st.plotly_chart(fig2, width="stretch")
     
     # Visualization 3: Line Plot showing volatile relationship
     st.subheader("3. 📈 Line Plot - Volatile Acidity vs Quality")
@@ -221,7 +221,7 @@ def visualizations():
         labels={'quality': 'Quality Score', 'volatile acidity': 'Average Volatile Acidity (g/L)'}
     )
     fig3.update_layout(height=400, xaxis_title="Quality Score", yaxis_title="Average Volatile Acidity")
-    st.plotly_chart(fig3, use_container_width=True)
+    st.plotly_chart(fig3, width="stretch")
 
 
 def model_performance():
