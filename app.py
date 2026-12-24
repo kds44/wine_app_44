@@ -119,16 +119,13 @@ def prediction_interface():
             prediction = result['prediction']
             
             # Display prediction
-            col1, col2, col3 = st.columns(3)
+            col1, col2 = st.columns(2)
             with col1:
                 st.metric("Predicted Quality", f"{prediction:.1f}/8")
             with col2:
                 quality_category = "Excellent" if prediction >= 7 else "Good" if prediction >= 6 else "Average" if prediction >= 5 else "Below Average"
                 st.metric("Quality Category", quality_category)
-            with col3:
-                confidence = min(95, max(60, 85 - abs(prediction - 6) * 5))
-                st.metric("Confidence", f"{confidence:.0f}%")
-            
+
             logger.info(f"Prediction made by {get_current_user()}: {prediction:.2f}")
 
 def data_exploration():
