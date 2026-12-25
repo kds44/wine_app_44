@@ -106,7 +106,7 @@ def prediction_interface():
     with col3:
         ph = st.slider("pH Level", 2.5, 4.0, 3.3, 0.01)
         sulphates = st.slider("Sulphates (g/L)", 0.25, 1.5, 0.65, 0.01)
-        alcohol = st.slider("Alcohol (% by volume)\nアルコール度数", 8.0, 16.0, 10.0, 0.1)
+        alcohol = st.slider("Alcohol (% by volume)", 8.0, 16.0, 10.0, 0.1)
     
     if st.button("🔮 Predict Wine Quality", type="primary"):
         result = st.session_state.processor.predict_quality(
@@ -234,7 +234,6 @@ def model_performance():
         st.markdown(
             "Measured on the held-out test set (20% of the data, never seen during training)."
         )
-        #added a third column for the baseline
         col1, col2, col3 = st.columns(3)
 
         with col1:

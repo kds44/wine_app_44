@@ -72,7 +72,6 @@ class WineQualityProcessor:
         mask = pd.Series(True, index=X.index)
         #Checks each of the features
         for col in self.feature_columns:
-            #Same quartile math as before but on X (training data), not self.data
             Q1 = X[col].quantile(0.25)
             Q3 = X[col].quantile(0.75)
             IQR = Q3 - Q1

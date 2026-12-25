@@ -7,8 +7,8 @@ logger = logging.getLogger(__name__)
 
 # User database
 USERS = {
-    "admin": "$2b$12$yFEU4Hj3Dm.YtBwjYbVl0.dfRSRGc6MS2IItRg6.vj2rAKq15D9Cy",  # password: admin123
-    "user": "$2b$12$OkHTg3.QUC/CJApXbkX1G.bFjAZCPSsAfvC1J950hYxVGtZkOIVUO"   # password: user123
+    "admin": "$2b$12$yFEU4Hj3Dm.YtBwjYbVl0.dfRSRGc6MS2IItRg6.vj2rAKq15D9Cy",
+    "user": "$2b$12$OkHTg3.QUC/CJApXbkX1G.bFjAZCPSsAfvC1J950hYxVGtZkOIVUO"
 }
 
 def check_password(username, password):
