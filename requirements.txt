@@ -1,6 +1,6 @@
-streamlit
+streamlit>=1.69.0
 pandas
 numpy
-plotly
+plotly>=7.3.0
 scikit-learn
 bcrypt
